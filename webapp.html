@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#002e5d">
+    <title>Cougar Matchup — BYU Football Memory Game</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #14283e;
+            --muted: #5e6e80;
+            --paper: #eef4f9;
+            --card: #ffffff;
+            --blue: #0062b8;
+            --blue-dark: #002e5d;
+            --line: #d8e3ed;
+            --green: #005b9a;
+            --gold: #f1bf4a;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(ellipse at 15% 10%, rgba(255, 255, 255, .95), transparent 35%),
+                var(--paper);
+        }
+
+        button { font: inherit; }
+
+        .page {
+            width: min(100% - 32px, 760px);
+            margin: 0 auto;
+            padding: 38px 0 28px;
+        }
+
+        .topline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .13em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark { color: var(--blue-dark); text-decoration: none; }
+        .brand-mark span { margin-right: 6px; font-size: 1rem; }
+        .brand-mark:hover { color: var(--blue); }
+
+        header { padding: 37px 0 25px; text-align: center; }
+
+        h1 {
+            margin: 0;
+            font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+            font-size: clamp(2.7rem, 8vw, 4.6rem);
+            color: var(--blue-dark);
+            font-weight: 800;
+            letter-spacing: -.04em;
+            line-height: 1;
+        }
+
+        .subtitle { margin: 13px 0 0; color: var(--muted); font-size: 1rem; }
+
+        .game-panel {
+            padding: 20px;
+            border: 1px solid rgba(225, 221, 213, .9);
+            border-radius: 22px;
+            background: rgba(255, 254, 250, .78);
+            box-shadow: 0 18px 45px rgba(0, 46, 93, .09);
+        }
+
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin: 0 2px 19px;
+        }
+
+        .stats { display: flex; gap: clamp(16px, 5vw, 32px); }
+        .stat { min-width: 54px; }
+        .stat-label { display: block; color: var(--muted); font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .stat-value { display: block; margin-top: 3px; font-size: 1.2rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+
+        .restart {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 0 15px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--ink);
+            background: #fff;
+            cursor: pointer;
+            font-size: .88rem;
+            font-weight: 700;
+            transition: border-color .18s ease, transform .18s ease, background .18s ease;
+        }
+
+        .restart:hover { transform: translateY(-1px); border-color: var(--blue); background: #f2f8fd; }
+        .restart:focus-visible, .card:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(9px, 2vw, 14px);
+        }
+
+        .card {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            min-width: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 15px;
+            background: transparent;
+            cursor: pointer;
+            perspective: 700px;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card-inner {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid #c6d9e8;
+            border-radius: inherit;
+            background: var(--card);
+            box-shadow: 0 3px 8px rgba(0, 46, 93, .08);
+            transform: rotateY(0);
+            transition: transform .38s cubic-bezier(.2, .7, .2, 1), background .2s ease, border-color .2s ease;
+            backface-visibility: hidden;
+        }
+
+        .card-back {
+            color: var(--gold);
+            background: linear-gradient(145deg, #0062b8, #002e5d);
+            border-color: #004b8d;
+        }
+
+        .card-back::after {
+            content: "Y";
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2rem, 7vw, 3rem);
+            font-weight: 700;
+        }
+
+        .card-front {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--line);
+            border-radius: inherit;
+            background: #ffffff;
+            font-size: clamp(2rem, 8vw, 3.5rem);
+            transform: rotateY(180deg);
+            backface-visibility: hidden;
+            transition: transform .38s cubic-bezier(.2, .7, .2, 1);
+        }
+
+        .card.is-open .card-back, .card.is-matched .card-back { transform: rotateY(180deg); }
+        .card.is-open .card-front, .card.is-matched .card-front { transform: rotateY(0); }
+        .card.is-matched .card-front { border-color: #90bad9; background: #edf6fc; }
+        .card.is-matched { cursor: default; }
+        .card:disabled { cursor: default; }
+
+        .message {
+            min-height: 26px;
+            margin: 17px 4px 0;
+            color: var(--muted);
+            text-align: center;
+            font-size: .92rem;
+        }
+
+        .message.won { color: var(--green); font-weight: 700; }
+
+        .instructions {
+            margin: 21px 0 0;
+            color: var(--muted);
+            text-align: center;
+            font-size: .84rem;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 480px) {
+            .page { width: min(100% - 22px, 420px); padding-top: 24px; }
+            header { padding: 31px 0 22px; }
+            .game-panel { padding: 13px; border-radius: 18px; }
+            .toolbar { margin: 0 1px 14px; }
+            .board { gap: 8px; }
+            .card, .card-inner, .card-front { border-radius: 11px; }
+            .restart { min-height: 39px; padding: 0 12px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <main class="page">
+        <div class="topline">
+            <a class="brand-mark" href="fromscratch.html"><span aria-hidden="true">←</span> BYU Football</a>
+            <div>GO COUGS!</div>
+        </div>
+
+        <header>
+            <h1>Cougar Matchup</h1>
+            <p class="subtitle">Match the symbols of game day in Provo.</p>
+        </header>
+
+        <section class="game-panel" aria-label="Memory matching game">
+            <div class="toolbar">
+                <div class="stats" aria-live="polite">
+                    <div class="stat"><span class="stat-label">Moves</span><span class="stat-value" id="moves">0</span></div>
+                    <div class="stat"><span class="stat-label">Time</span><span class="stat-value" id="time">00:00</span></div>
+                    <div class="stat"><span class="stat-label">Pairs</span><span class="stat-value" id="pairs">0 / 8</span></div>
+                </div>
+                <button class="restart" id="restart" type="button" aria-label="Start a new game"><span aria-hidden="true">↻</span> New game</button>
+            </div>
+
+            <div class="board" id="board" role="group" aria-label="Eight pairs of face-down cards"></div>
+            <p class="message" id="message" role="status">Pick two cards and find a Cougar game day pair.</p>
+        </section>
+
+        <p class="instructions">Turn over two cards at a time. Remember the BYU Football icons and match all eight pairs.</p>
+    </main>
+
+    <script>
+        (() => {
+            const symbols = ["🏈", "📣", "🏟️", "⛰️", "💙", "🏆", "🐾", "🎺"];
+            const board = document.querySelector("#board");
+            const movesDisplay = document.querySelector("#moves");
+            const timeDisplay = document.querySelector("#time");
+            const pairsDisplay = document.querySelector("#pairs");
+            const message = document.querySelector("#message");
+            const restartButton = document.querySelector("#restart");
+
+            let firstCard = null;
+            let secondCard = null;
+            let lockBoard = false;
+            let moves = 0;
+            let matchedPairs = 0;
+            let seconds = 0;
+            let timerId = null;
+            let mismatchTimeout = null;
+            let started = false;
+
+            function shuffle(items) {
+                for (let i = items.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [items[i], items[j]] = [items[j], items[i]];
+                }
+                return items;
+            }
+
+            function formatTime(totalSeconds) {
+                const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+                const remainingSeconds = (totalSeconds % 60).toString().padStart(2, "0");
+                return `${minutes}:${remainingSeconds}`;
+            }
+
+            function startTimer() {
+                if (started) return;
+                started = true;
+                timerId = window.setInterval(() => {
+                    seconds += 1;
+                    timeDisplay.textContent = formatTime(seconds);
+                }, 1000);
+            }
+
+            function updateStats() {
+                movesDisplay.textContent = moves;
+                pairsDisplay.textContent = `${matchedPairs} / ${symbols.length}`;
+            }
+
+            function flipCard(card) {
+                if (lockBoard || card === firstCard || card.classList.contains("is-matched")) return;
+
+                startTimer();
+                card.classList.add("is-open");
+                card.setAttribute("aria-label", `Revealed ${card.dataset.symbol}`);
+
+                if (!firstCard) {
+                    firstCard = card;
+                    return;
+                }
+
+                secondCard = card;
+                lockBoard = true;
+                moves += 1;
+                updateStats();
+
+                if (firstCard.dataset.symbol === secondCard.dataset.symbol) {
+                    firstCard.classList.add("is-matched");
+                    secondCard.classList.add("is-matched");
+                    firstCard.disabled = true;
+                    secondCard.disabled = true;
+                    firstCard.setAttribute("aria-label", `Matched ${firstCard.dataset.symbol}`);
+                    secondCard.setAttribute("aria-label", `Matched ${secondCard.dataset.symbol}`);
+                    matchedPairs += 1;
+                    updateStats();
+                    resetTurn();
+
+                    if (matchedPairs === symbols.length) {
+                        window.clearInterval(timerId);
+                        message.textContent = `Go Cougs! You found every pair in ${moves} moves and ${formatTime(seconds)}.`;
+                        message.classList.add("won");
+                    }
+                } else {
+                    mismatchTimeout = window.setTimeout(() => {
+                        [firstCard, secondCard].forEach((openCard) => {
+                            openCard.classList.remove("is-open");
+                            openCard.setAttribute("aria-label", "Face-down card");
+                        });
+                        mismatchTimeout = null;
+                        resetTurn();
+                    }, 850);
+                }
+            }
+
+            function resetTurn() {
+                firstCard = null;
+                secondCard = null;
+                lockBoard = false;
+            }
+
+            function newGame() {
+                window.clearInterval(timerId);
+                window.clearTimeout(mismatchTimeout);
+                mismatchTimeout = null;
+                firstCard = null;
+                secondCard = null;
+                lockBoard = false;
+                moves = 0;
+                matchedPairs = 0;
+                seconds = 0;
+                started = false;
+                timeDisplay.textContent = "00:00";
+                message.textContent = "Pick two cards and find a Cougar game day pair.";
+                message.classList.remove("won");
+                updateStats();
+                board.replaceChildren();
+
+                const deck = shuffle([...symbols, ...symbols]);
+                deck.forEach((symbol, index) => {
+                    const card = document.createElement("button");
+                    card.type = "button";
+                    card.className = "card";
+                    card.dataset.symbol = symbol;
+                    card.setAttribute("aria-label", "Face-down card");
+                    card.innerHTML = `<span class="card-inner card-back" aria-hidden="true"></span><span class="card-front" aria-hidden="true">${symbol}</span>`;
+                    card.addEventListener("click", () => flipCard(card));
+                    board.append(card);
+                });
+            }
+
+            restartButton.addEventListener("click", newGame);
+            newGame();
+        })();
+    </script>
+</body>
+</html>
